@@ -2,10 +2,10 @@
 
 ## Identitas
 
-| **Nama** | **Bunga Devina Firdaus** |
-| **NIM** | **H1D023051** |
-| **Shift Baru** | D |
-| **Shift KRS** | A |
+**Nama** : Bunga Devina Firdaus
+**NIM** : H1D023051
+**Shift Baru** : D
+**Shift KRS** : A
 
 ## Penjelasan Struktur File & Implementasi UI
 
@@ -50,10 +50,10 @@ Halaman form yang bersifat dinamis (Reusable Widget) untuk menangani dua operasi
 
 ## Screenshot Aplikasi
 
-| Registrasi | Login | Daftar Produk |
+| Login | Registrasi | Daftar Produk |
 | :---: | :---: | :---: |
 | <img src="https://github.com/user-attachments/assets/ae858498-007c-4ff1-a25a-bea604d3895d" width="250" alt="Registrasi"> | <img src="https://github.com/user-attachments/assets/0264cba8-1447-437b-b9e7-b023e1b65fe7" width="250" alt="Login"> | <img src="https://github.com/user-attachments/assets/125b68c7-fbfb-40bc-bbf6-821bfb400b55" width="250" alt="Daftar Produk"> |
 
-| Detail Produk | Form Produk | |
+| Form Produk | Detail Produk | |
 | :---: | :---: | :---: |
 | <img src="https://github.com/user-attachments/assets/d5480473-b43f-47fd-a75a-22acb682637f" width="250" alt="Detail Produk"> | <img src="https://github.com/user-attachments/assets/465bdd02-9e1d-4a9d-9fec-ca8c6ff91e72" width="250" alt="Form Produk"> | |
