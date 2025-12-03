@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:tokokita/bloc/registrasi_bloc.dart';
+import 'package:tokokita/widget/success_dialog.dart';
+import 'package:tokokita/widget/warning_dialog.dart';
 
 class RegistrasiPage extends StatefulWidget {
   const RegistrasiPage({super.key});
@@ -23,34 +26,35 @@ class _RegistrasiPageState extends State<RegistrasiPage> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(12.0),
           child: Form(
             key: _formKey,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _namaTextField(),
+                const SizedBox(height: 12),
                 _emailTextField(),
+                const SizedBox(height: 12),
                 _passwordTextField(),
+                const SizedBox(height: 12),
                 _passwordKonfirmasiTextField(),
+                const SizedBox(height: 20),
                 _buttonRegistrasi(),
               ],
-            )
-          )
-        )
-      )
+            ),
+          ),
+        ),
+      ),
     );
   }
 
+  // NAMA
   Widget _namaTextField() {
     return TextFormField(
-      decoration: const InputDecoration(
-        labelText: "Nama",
-      ),
-      keyboardType: TextInputType.text,
+      decoration: const InputDecoration(labelText: "Nama"),
       controller: _namaTextboxController,
       validator: (value) {
-        if (value!.length < 3) {
+        if (value == null || value.length < 3) {
           return 'Nama harus diisi minimal 3 karakter';
         }
         return null;
@@ -58,50 +62,50 @@ class _RegistrasiPageState extends State<RegistrasiPage> {
     );
   }
 
+  // EMAIL
   Widget _emailTextField() {
     return TextFormField(
-      decoration: const InputDecoration(
-        labelText: "Email",
-      ),
+      decoration: const InputDecoration(labelText: "Email"),
       keyboardType: TextInputType.emailAddress,
       controller: _emailTextboxController,
       validator: (value) {
-        if (value!.isEmpty) {
+        if (value == null || value.isEmpty) {
           return 'Email harus diisi';
         }
-        Pattern pattern = r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$';
-        RegExp regex = RegExp(pattern.toString());
-        if (!regex.hasMatch(value)) {
-          return 'Email tidak valid';
-        }
-        return null; 
-      },
-    );
-  }
 
-  Widget _passwordTextField() {
-    return TextFormField(
-      decoration: const InputDecoration(
-        labelText: "Password",
-      ),
-      keyboardType: TextInputType.text,
-      obscureText: true,
-      controller: _passwordTextboxController,
-      validator: (value) {
-        if (value!.length < 6) {
-          return 'Password harus diisi minimal 6 karakter';
+        final emailRegex = RegExp(
+          r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@'
+          r'((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|'
+          r'(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$',
+        );
+
+        if (!emailRegex.hasMatch(value)) {
+          return 'Email tidak valid';
         }
         return null;
       },
     );
   }
 
+  // PASSWORD
+  Widget _passwordTextField() {
+    return TextFormField(
+      decoration: const InputDecoration(labelText: "Password"),
+      obscureText: true,
+      controller: _passwordTextboxController,
+      validator: (value) {
+        if (value == null || value.length < 6) {
+          return 'Password minimal 6 karakter';
+        }
+        return null;
+      },
+    );
+  }
+
+  // KONFIRMASI PASSWORD
   Widget _passwordKonfirmasiTextField() {
     return TextFormField(
-      decoration: const InputDecoration(
-        labelText: "Konfirmasi Password",
-      ),
-      keyboardType: TextInputType.text,
+      decoration: const InputDecoration(labelText: "Konfirmasi Password"),
       obscureText: true,
       validator: (value) {
         if (value != _passwordTextboxController.text) {
@@ -112,16 +116,62 @@ class _RegistrasiPageState extends State<RegistrasiPage> {
     );
   }
 
+  // TOMBOL REGISTRASI
   Widget _buttonRegistrasi() {
     return ElevatedButton(
-      child: const Text("Registrasi"),
-      onPressed: () {
-        var validate = _formKey.currentState!.validate();
-      });
+      onPressed: _isLoading
+          ? null
+          : () {
+              final validate = _formKey.currentState!.validate();
+              if (validate) _submit();
+            },
+      child: _isLoading
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Text("Registrasi"),
+    );
   }
 
-    @override
-    void setState(VoidCallback fn) {
+  // SUBMIT REGISTRASI
+  void _submit() {
+    _formKey.currentState!.save();
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    RegistrasiBloc.registrasi(
+      nama: _namaTextboxController.text,
+      email: _emailTextboxController.text,
+      password: _passwordTextboxController.text,
+    ).then((value) {
+      setState(() => _isLoading = false);
+
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) => SuccessDialog(
+          description: "Registrasi berhasil, silahkan login",
+          okClick: () {
+            Navigator.pop(context);
+          },
+        ),
+      );
+    }, onError: (error) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) => const WarningDialog(
+          description: "Registrasi gagal, silahkan coba lagi",
+        ),
+      );
+    });
+
+    setState(() {
       _isLoading = false;
-    }
+    });
+  }
 }

@@ -1,19 +1,42 @@
 import 'package:flutter/material.dart';
-import 'ui/produk_page.dart';
+import 'package:tokokita/helpers/user_info.dart';
+import 'package:tokokita/ui/login_page.dart';
+import 'package:tokokita/ui/produk_page.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(const MyApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class MyApp extends StatefulWidget {
+  const MyApp({Key? key}) : super(key: key);
+
+  @override
+  _MyAppState createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  Widget page = const Center(child: CircularProgressIndicator());
+
+  @override
+  void initState() {
+    super.initState();
+    isLogin();
+  }
+
+  Future<void> isLogin() async {
+    final token = await UserInfo().getToken();
+
+    setState(() {
+      page = (token != null) ? const ProdukPage() : const LoginPage();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       title: 'Toko Kita',
       debugShowCheckedModeBanner: false,
-      home: ProdukPage(),
+      home: page,
     );
   }
 }
